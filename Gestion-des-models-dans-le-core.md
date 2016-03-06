@@ -22,18 +22,22 @@ Création d'un Model
 Pour créer un model, il suffit de créer un nouveau fichier de classe PHP dans le dossier **models/** du répertoire **application/** du core ou dans le celui du module que vous êtes en train de créer.
 Cette nouvelle classe *doit* étendre la classe DATA_Model ou une classe fille de DATA_Model. Par exemple : 
 
-<?php  
-class Monmodel extends DATA_Model {
-
-}
+    <?php  
+    class Monmodel extends DATA_Model {
+    
+    }
 
 La plupart du temps, le modèle travaille avec une table en base de données. Comme il n'existe pas de convention liant le nom d'une table et son nom de modèle, il faut impérativement implémenter la méthode getTableName() pour qu'elle retourne le nom de la table:
 
-`class Monmodel extends DATA_Model {`
-	
-	`CONST TABLE_NAME = 'models';`
-	
-	`public function getTableName() {`
-		`return self::TABLE_NAME;`
-	`}`
-`}`
+    class Monmodel extends DATA_Model {
+    	
+    	CONST TABLE_NAME = 'models';
+    	
+    	public function getTableName() {
+    		return self::TABLE_NAME;
+    	}
+    }
+   
+C'est le seul code minimal pour avoir un modèle travaillant avec la base de donnée. 
+
+
