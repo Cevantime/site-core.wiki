@@ -11,6 +11,7 @@ Correctement configurés, les DATA_Model permettent actuellement de faire des ch
 
  - Fonctionnalité de **CRUD** : ajouts, éditions, suppressions, récupérations, jointures et tri de données.
  - Gestion de l'**héritage** de modèles côté SQL **et** PHP.
+ - Validation et traitement des données directement depuis un formulaire.
 
 > Le fonctionnement des modèles sera peut-être changé de façon assez marquée d'ici peu du fait de l'intégration du système de traduction. Des limitations (non bloquantes) peuvent être envisagée afin de sécuriser la classe DATA_Model.
 
@@ -38,6 +39,113 @@ La plupart du temps, le modèle travaille avec une table en base de données. Co
     	}
     }
    
-C'est le seul code minimal pour avoir un modèle travaillant avec la base de donnée. 
+C'est le seul code minimal pour avoir un modèle travaillant avec la base de donnée (accès, listing, tri, insertion, mise à jour etc.)
 
+### Configuration pour Insertion/Mise à jour en bdd directement depuis un formulaire
+
+Il est également possible d'utiliser les models afin d'effectuer le processus entier de validation et de traitement des données depuis un formulaire.
+Pour cela, il faut surcharger les méthodes *validationRulesForInsert()* et *validationRulesForUpdate()* lesquels doivent retourner un tableau de règles de validation semblable [à ceux qu'utilisent Code igniter](http://www.codeigniter.com/user_guide/libraries/form_validation.html?highlight=form%20validation#setting-rules-using-an-array).
+Ainsi, si notre model possède un champ titre, un champs description et un champs image, notre classe aura cette allure : 
+
+    class Monmodel extends DATA_Model {
+    	
+    	CONST TABLE_NAME = 'models';
+    	
+    	public function getTableName() {
+    		return self::TABLE_NAME;
+    	}
+    	
+    	public function validationRulesForInsert($datas) {
+    		$rules = array(
+    			array(
+    				'field' => 'title',
+    				'label' => translate('Titre'),
+    				'rules' => 'required|min_length[2]|max_length[30]'
+    			), 
+    			array(
+    				'field' => 'description',
+    				'label' => translate('Description'),
+    				'rules' => 'required|min_length[20]|max_length[255]'
+    			), 
+    			array(
+    				'field' => 'image',
+    				'label' => translate('Image'),
+    				'rules' => 'file_required|file_image_mindim[500,500]|file_image_maxdim[2000,1500]|file_allowed_type[image]'
+    			)
+    			
+    		);
+    		return $rules;
+    	}
+    	
+    	public function validationRulesForUpdate($datas) {
+    		$rules = array(
+    			array(
+    				'field' => 'title',
+    				'label' => translate('Titre'),
+    				'rules' => 'min_length[2]|max_length[30]'
+    			), 
+    			array(
+    				'field' => 'description',
+    				'label' => translate('Description'),
+    				'rules' => 'min_length[20]|max_length[255]'
+    			), 
+    			array(
+    				'field' => 'image',
+    				'label' => translate('Image'),
+    				'rules' => 'file_image_mindim[500,500]|file_image_maxdim[2000,1500]|file_allowed_type[image]'
+    			)
+    			
+    		);
+    		return $rules;
+    	}
+    }
+
+L'utilisation d'une classe personnalisée pour la validation rend également possible la validation (type mime, taille, dimensions etc.) et le traitements (upload) des fichiers.
+
+Si des fichiers sont postés, validés et traités, ils seront par défaut placés dans le répertoire **uploads/**. Pour changer ce comportement, il convient de surcharger la méthode *uploadPaths()*. Cette dernière doit renvoyer soit un chaîne de caractère, soit un tableau associatif. Si on choisit une chaine de caractère, tous les fichiers seront placés dans le répertoire correspondant. Si c'est un tableau associatif, les clés seront les noms de colonne du model et les valeurs les chemins correspondants :
+
+	public function uploadPaths() {
+		return array(
+			'image' => 'uploads/models_imgs',
+			'logo' => 'uploads/models_logos'
+		);
+	}
+### Configuration de l'héritage
+Il est également possible de faire *hériter* un model d'un autre model. Pour cela, il faut organiser cet héritage côté SQL **et** côté PHP.
+
+#### Côté SQL 
+Pour organiser l'héritage côté SQL, il convient de créer une nouvelle table contenant les colonnes que l'on souhaite ajouter aux colonnes déjà présents dans la table du modèle dont on souhaite hériter PLUS une colonne *id*. Sur cette colonne *id* devra être définie une contrainte de clé étrangère DELETE CASCADE UPDATE CASCADE. 
+Par exemple, si on a une table d'utilisateurs et que l'on souhaite créer une table d'administrateurs qui héritera des caractéristiques des utilisateurs, on écrira les requêtes SQL suivantes:
+
+    CREATE TABLE `users` (
+      `id` int(11) NOT NULL AUTO_INCREMENT,
+      `login` varchar(100) NOT NULL,
+      `password` varchar(100) NOT NULL,
+      `email` varchar(255) NOT NULL,
+      PRIMARY KEY (`id`)
+    ) AUTO_INCREMENT=1 ;
+    
+    CREATE TABLE `admins` (
+      `id` int(11) NOT NULL,
+      `name` varchar(150) NOT NULL,
+      `forname` varchar(150) NOT NULL,
+      PRIMARY KEY (`id`)
+    );
+    
+    ALTER TABLE `users_admin`
+      ADD CONSTRAINT `users_admin_ibfk_1` FOREIGN KEY (`id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+#### Côté PHP
+Du côté du code source, on utilisera un simple héritage de classe en prenant soin néanmoins de préciser le nom de la table nouvellement crée comme valeur de retour de la méthode *getTableName()*. Si on reprend l'exemple des utilisateurs et des administrateurs, on obtient le code suivant : 
+
+    <?php
+    class Admin extends User {
+    	
+    	const $TABLE_NAME = 'admins';
+    
+    	public function getTableName() {
+    		return self::$TABLE_NAME;
+    	}
+    	
+    }
 
