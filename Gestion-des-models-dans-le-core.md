@@ -110,10 +110,13 @@ Si des fichiers sont postés, validés et traités, ils seront par défaut plac�
 			'logo' => 'uploads/models_logos'
 		);
 	}
+
 ### Configuration de l'héritage
+
 Il est également possible de faire *hériter* un model d'un autre model. Pour cela, il faut organiser cet héritage côté SQL **et** côté PHP.
 
 #### Côté SQL 
+
 Pour organiser l'héritage côté SQL, il convient de créer une nouvelle table contenant les colonnes que l'on souhaite ajouter aux colonnes déjà présents dans la table du modèle dont on souhaite hériter PLUS une colonne *id*. Sur cette colonne *id* devra être définie une contrainte de clé étrangère DELETE CASCADE UPDATE CASCADE. 
 Par exemple, si on a une table d'utilisateurs et que l'on souhaite créer une table d'administrateurs qui héritera des caractéristiques des utilisateurs, on écrira les requêtes SQL suivantes:
 
@@ -136,6 +139,7 @@ Par exemple, si on a une table d'utilisateurs et que l'on souhaite créer une ta
       ADD CONSTRAINT `users_admin_ibfk_1` FOREIGN KEY (`id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 #### Côté PHP
+
 Du côté du code source, on utilisera un simple héritage de classe en prenant soin néanmoins de préciser le nom de la table nouvellement crée comme valeur de retour de la méthode *getTableName()*. Si on reprend l'exemple des utilisateurs et des administrateurs, on obtient le code suivant : 
 
     <?php
@@ -151,6 +155,7 @@ Du côté du code source, on utilisera un simple héritage de classe en prenant 
 
 Utilisation des models
 ------------------------------
+
 Les models sont chargés comme tout model du HMVC Code igniter. Pour plus d'information, rendez-vous sur la [documentation de code igniter](http://www.codeigniter.com/user_guide/general/models.html) et sur la documentation de [HMVC](https://bitbucket.org/wiredesignz/codeigniter-modular-extensions-hmvc/)
 
 ### Accès aux données
@@ -178,4 +183,5 @@ Il est à noter que les models utilisent la classe DB de code igniter pour fonct
 Cette exception s'explique par le fait que le système utilise des jointures pour gérer l'héritage des models.
 
 ### Insertion et mise à jour
+
 À l'heure actuelle, on ne doit plus utiliser que deux méthodes pour enregistrer des données : la méthode 
