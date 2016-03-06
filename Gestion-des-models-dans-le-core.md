@@ -149,3 +149,33 @@ Du côté du code source, on utilisera un simple héritage de classe en prenant 
     	
     }
 
+Utilisation des models
+------------------------------
+Les models sont chargés comme tout model du HMVC Code igniter. Pour plus d'information, rendez-vous sur la [documentation de code igniter](http://www.codeigniter.com/user_guide/general/models.html) et sur la documentation de [HMVC](https://bitbucket.org/wiredesignz/codeigniter-modular-extensions-hmvc/)
+
+### Accès aux données
+
+La façon la plus simple d'accéder aux données d'une table via le model de cette table est d'utiliser les méthodes *getRow()* et *get()* qui retournent respectivement une ou plusieurs lignes de la table:
+
+    $this->load->model('user');
+    $manyUsers = $this->user->get(array('age'=>28)); // fetches all users from database where age is 28 in an array. 
+    $singleUser = $this->user->get(array('id'=>42); // fetches the user who's id is 42
+
+Il est à noter que les models utilisent la classe DB de code igniter pour fonctionner. Ainsi, il est possible d'utiliser directement les méthodes de la classe DB pour modifier le comportement des méthodes *get()* et *getRow()*. En revanche, il est **impératif** d'utiliser les méthodes *get()* et *getRow()* pour la récupération finale des données pour profiter des fonctionnalités d'héritage (voir plus loin) :
+
+    <?php 
+    $this->load->model('user');
+    $this->db->order_by('login ASC');
+    $usersByLoginOrder = $this->user->get();
+
+ Une **exception** : les jointures doivent obligatoirement passer par le model et non par la classe DB de code igniter. Ainsi, pour effectuer une jointure, on procédera de la manière suivante :
+
+    <?php 
+    $this->load->model('user');
+    $this->user->join('additionnal_infos', 'additionnal_infos.user_id='.$this->user->getTableName().'.id);
+    $this->user->get();
+
+Cette exception s'explique par le fait que le système utilise des jointures pour gérer l'héritage des models.
+
+### Insertion et mise à jour
+À l'heure actuelle, on ne doit plus utiliser que deux méthodes pour enregistrer des données : la méthode 
