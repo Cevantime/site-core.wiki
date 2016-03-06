@@ -6,4 +6,4 @@ Bienvenue sur la documention du site core. Elle est très incomplète pour l'ins
 Table des matières
 -------------
 
- - [[Gestion des models dans le core | gestion-model-core]]
+ - [[Gestion des models dans le core | Gestion des models dans le core]]
