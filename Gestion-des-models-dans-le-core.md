@@ -262,7 +262,7 @@ Insérera le rang suivant en base :
 |-------------|-------------|-----|
 | 1      | Wolverine | xmen |
 
-Supposons que j'ai un modèle administrateur possédant nom et prénom et correctement configuré, le code suivant : 
+Supposons que j'ai un modèle administrateur héritant du modèle utilisateur, possédant nom et prénom et correctement configuré, le code suivant : 
 
     <?php 
     $this->load->model('admin');
