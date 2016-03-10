@@ -276,9 +276,9 @@ Insérera ceci dans la table *users* ...
 
 ... et ceci dans la table *administrators* : 
 
-| id | login | password | name | forname
-|-------------|-------------|-----| --- | --- |
-| 1      | Wolverine | xmen | John | Smith |
+| id | name | forname
+|---------| --- | --- |
+| 1     | John | Smith |
 
 ####La méthode update()
 Cette méthode prend en paramètre un tableau associatif de données et une clause where qui peut être mixée. 
