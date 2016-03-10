@@ -171,11 +171,22 @@ Par exemple, si on a une table post définie de cette façon :
       `content` text NOT NULL,
       `creation_time` int(11) NOT NULL,
       `update_time` int(11) NOT NULL,
-      PRIMARY KEY (`id`),
-      KEY `user_id` (`user_id`)
+      PRIMARY KEY (`id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-Si on souhaite que les colonnes *title* et *content* soient traduisibles. On 
+Si on souhaite que les colonnes *title* et *content* soient traduisibles. On créera notre table traduite ainsi :
+
+    CREATE TABLE IF NOT EXISTS `posts_translations` (
+      `id` int(11) NOT,
+      `title_lang` varchar(100) NOT NULL,
+      `content_lang` text NOT NULL
+      PRIMARY KEY (`id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+    ALTER TABLE `posts_translations`
+       ADD CONSTRAINT `posts_translations_ibfk_1` FOREIGN KEY (`id`) REFERENCES `posts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+C'est tout ce dont on a besoin en terme de configuration pour les traductions.
 
 Utilisation des models
 ------------------------------
@@ -207,7 +218,30 @@ Il est à noter que les models utilisent la classe DB de code igniter pour fonct
 Cette exception s'explique par le fait que le système utilise des jointures pour gérer l'héritage des models et les traductions.
 
 #### Cas de l'héritage
-Les models proposent une gestion automatisée et simplifiée de l'héritage. Comme vu précédemment, il est possible d'éclater les données d'un modèle sur plusieurs tables. Cependant, la récupération et le traitement des données sera sim
+Les models proposent une gestion automatisée et simplifiée de l'héritage. Comme vu précédemment, il est possible d'éclater les données d'un modèle sur plusieurs tables. Cependant, la récupération et le traitement des données sera simplifié au moyen de jointures faites automatiquement par le core. Ainsi, si j'ai un modèle d'administrateur qui hérite d'un modèle d'utilisateur, je récupèrerais les champs du modèle administrateur *et* du modèle utilisateur. 
+
+    <?php 
+    $this->load->model('user');
+    $users = $this->user->get();
+
+Si ce code récupère ces données : 
+
+| id | login | password |
+|-------------|-------------|-----|
+| 1      | Wolverine | xmen |
+
+Ce code : 
+
+    <?php 
+    $this->load->model('admin');
+    $admins = $this->admin->get();
+
+récupèrera celles-ci
+
+| id | login | password | name | forname
+|-------------|-------------|-----| --- | --- |
+| 1      | Wolverine | xmen | John | Smith |
+
 
 ### Insertion et mise à jour
 
@@ -228,7 +262,24 @@ Insérera le rang suivant en base :
 |-------------|-------------|-----|
 | 1      | Wolverine | xmen |
 
-Supposons que j'ai un modèle myuser 
+Supposons que j'ai un modèle administrateur possédant nom et prénom et correctement configuré, le code suivant : 
+     <?php 
+    	$this->load->model('admin');
+    	$datas = array('login' => 'Wolverine', 'password' => 'xmen', 'name'=>'John', 'forname' => 'Smith');
+    	$this->user->insert($datas);
+
+Insérera ceci dans la table *users* ...
+
+| id | login | password |
+|-------------|-------------|-----|
+| 1      | Wolverine | xmen |
+
+... et ceci dans la table *administrators* : 
+
+| id | login | password | name | forname
+|-------------|-------------|-----| --- | --- |
+| 1      | Wolverine | xmen | John | Smith |
+
 ####La méthode update()
 Cette méthode prend en paramètre un tableau associatif de données et une clause where qui peut être mixée. 
 
