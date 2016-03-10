@@ -12,6 +12,7 @@ Correctement configurés, les DATA_Model permettent actuellement de faire des ch
  - Fonctionnalité de **CRUD** : ajouts, éditions, suppressions, récupérations, jointures et tri de données.
  - Gestion de l'**héritage** de modèles côté SQL **et** PHP.
  - Validation et traitement des données directement depuis un formulaire.
+ - Gestion des traductions.
 
 > Le fonctionnement des modèles sera peut-être changé de façon assez marquée d'ici peu du fait de l'intégration du système de traduction. Des limitations (non bloquantes) peuvent être envisagée afin de sécuriser la classe DATA_Model.
 
@@ -100,7 +101,7 @@ Ainsi, si notre model possède un champ titre, un champs description et un champ
     	}
     }
 
-L'utilisation d'une classe personnalisée pour la validation rend également possible la validation (type mime, taille, dimensions etc.) et le traitements (upload) des fichiers.
+L'utilisation d'une classe personnalisée pour la validation rend également possible la validation (type mime, taille, dimensions etc.) et le traitement (upload) des fichiers.
 
 Si des fichiers sont postés, validés et traités, ils seront par défaut placés dans le répertoire **uploads/**. Pour changer ce comportement, il convient de surcharger la méthode *uploadPaths()*. Cette dernière doit renvoyer soit un chaîne de caractère, soit un tableau associatif. Si on choisit une chaine de caractère, tous les fichiers seront placés dans le répertoire correspondant. Si c'est un tableau associatif, les clés seront les noms de colonne du model et les valeurs les chemins correspondants :
 
@@ -152,6 +153,9 @@ Du côté du code source, on utilisera un simple héritage de classe en prenant 
     	}
     	
     }
+### Configuration des traductions
+
+Il est également possible de configurer un modèle pour qu'il soit traduisible dans une ou plusieurs langues.
 
 Utilisation des models
 ------------------------------
@@ -178,10 +182,31 @@ Il est à noter que les models utilisent la classe DB de code igniter pour fonct
     <?php 
     $this->load->model('user');
     $this->user->join('additionnal_infos', 'additionnal_infos.user_id='.$this->user->getTableName().'.id);
-    $this->user->get();
+    $users = $this->user->get();
 
-Cette exception s'explique par le fait que le système utilise des jointures pour gérer l'héritage des models.
+Cette exception s'explique par le fait que le système utilise des jointures pour gérer l'héritage des models et les traductions.
+
+#### Cas de l'héritage
+Les models proposent une gestion automatisée et simplifiée de l'héritage. Comme vu précédemment, il est possible d'éclater les données d'un modèle sur plusieurs tables. Cependant, la récupération et le traitement des données sera sim
 
 ### Insertion et mise à jour
 
-À l'heure actuelle, on ne doit plus utiliser que deux méthodes pour enregistrer des données : la méthode 
+Il existe plusieurs méthodes pour gérer l'insertion et la mise à jour des données en base. Les deux méthodes principales pour cela sont les méthodes *insert()*, *update()* et *save()*.
+
+#### La méthode Insert()
+
+Cette méthode prend en paramètre un tableau associatif de données et va gérer leur insertion en base. Ainsi l'exemple suivant : 
+
+    <?php 
+    	$this->load->model('user');
+    	$datas = array('login' => 'Wolverine', 'password' => 'xmen');
+    	$this->user->insert($datas);
+
+Insérera le rang suivant en base :
+| id | login     | password |
+|----|-----------|----------|
+| 1  | Wolverine | xmen     |
+
+Supposons que j'ai un modèle myuser 
+####La méthode update()
+Cette méthode prend en paramètre un tableau associatif de données et une clause where qui peut être mixée. 
