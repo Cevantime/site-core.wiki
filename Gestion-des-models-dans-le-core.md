@@ -263,6 +263,7 @@ Insérera le rang suivant en base :
 | 1      | Wolverine | xmen |
 
 Supposons que j'ai un modèle administrateur possédant nom et prénom et correctement configuré, le code suivant : 
+
     <?php 
     $this->load->model('admin');
     $datas = array('login' => 'Wolverine', 'password' => 'xmen', 'name'=>'John', 'forname' => 'Smith');
