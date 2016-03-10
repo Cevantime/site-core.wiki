@@ -116,7 +116,7 @@ Si des fichiers sont postés, validés et traités, ils seront par défaut plac�
 
 Il est également possible de faire *hériter* un model d'un autre model. Pour cela, il faut organiser cet héritage côté SQL **et** côté PHP.
 
-#### Côté SQL 
+#### Côté DB
 
 Pour organiser l'héritage côté SQL, il convient de créer une nouvelle table contenant les colonnes que l'on souhaite ajouter aux colonnes déjà présents dans la table du modèle dont on souhaite hériter PLUS une colonne *id*. Sur cette colonne *id* devra être définie une contrainte de clé étrangère DELETE CASCADE UPDATE CASCADE. 
 Par exemple, si on a une table d'utilisateurs et que l'on souhaite créer une table d'administrateurs qui héritera des caractéristiques des utilisateurs, on écrira les requêtes SQL suivantes:
@@ -155,7 +155,27 @@ Du côté du code source, on utilisera un simple héritage de classe en prenant 
     }
 ### Configuration des traductions
 
-Il est également possible de configurer un modèle pour qu'il soit traduisible dans une ou plusieurs langues.
+Il est également possible de configurer un modèle pour qu'il soit traduisible dans une ou plusieurs langues. Pour l'héritage, la seule configuration nécessaire se déroule en base de donnée.
+
+#### côté DB
+La configuration des traductions d'un model côté SQL est très proche de ce qui se fait pour l'héritage. Attention néanmoins car la nomenclature (nom de table et des colonnes) est très importante.
+
+Pour que le model soit tradusible en une autre langue, il suffit de créer un table en base de données portant le même nom que la table modèle **suffixée** par "*_translations*". Les conventions internes au core feront que ce sera cette table qui sera utilisée pour les traductions. Cette table doit contenir toutes les colonnes qui **doivent être traduisibles suffixée**  par "*_lang*" **+** une colonne appelée *lang* (**varchar(10)**) **+** une colonne id. En outre, la clé primaire de cette table doit être définie sur la colonne id **et** sur la colonne lang avec en sus une contrainte de clé étrangère DELETE CASCADE UPDATE CASCADE sur la table d'origine.
+> Attention, il faut impérativement que les type des colonnes d'origine soient les mêmes que ceux des colonnes traduites. 
+
+Par exemple, si on a une table post définie de cette façon : 
+
+    CREATE TABLE IF NOT EXISTS `posts` (
+      `id` int(11) NOT NULL AUTO_INCREMENT,
+      `title` varchar(100) NOT NULL,
+      `content` text NOT NULL,
+      `creation_time` int(11) NOT NULL,
+      `update_time` int(11) NOT NULL,
+      PRIMARY KEY (`id`),
+      KEY `user_id` (`user_id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+Si on souhaite que les colonnes *title* et *content* soient traduisibles. On 
 
 Utilisation des models
 ------------------------------
@@ -203,10 +223,11 @@ Cette méthode prend en paramètre un tableau associatif de données et va gére
     	$this->user->insert($datas);
 
 Insérera le rang suivant en base :
-| id | login     | password |
-|----|-----------|----------|
-| 1  | Wolverine | xmen     |
+ id | login     | password 
+----|-----------|----------
+ 1  | Wolverine | xmen     
 
 Supposons que j'ai un modèle myuser 
 ####La méthode update()
 Cette méthode prend en paramètre un tableau associatif de données et une clause where qui peut être mixée. 
+
