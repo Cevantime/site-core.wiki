@@ -223,9 +223,9 @@ Cette méthode prend en paramètre un tableau associatif de données et va gére
     	$this->user->insert($datas);
 
 Insérera le rang suivant en base :
- id | login     | password 
-----|-----------|----------
- 1  | Wolverine | xmen     
+| id | login     | password |
+| ---- | ----------- | ----------|
+| 1  | Wolverine | xmen      |
 
 Supposons que j'ai un modèle myuser 
 ####La méthode update()
