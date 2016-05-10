@@ -199,7 +199,7 @@ La façon la plus simple d'accéder aux données d'une table via le model de cet
 
     $this->load->model('user');
     $manyUsers = $this->user->get(array('age'=>28)); // fetches all users from database where age is 28 in an array. 
-    $singleUser = $this->user->get(array('id'=>42); // fetches the user who's id is 42
+    $singleUser = $this->user->getRow(array('id'=>42); // fetches the user who's id is 42
 
 Il est à noter que les models utilisent la classe DB de code igniter pour fonctionner. Ainsi, il est possible d'utiliser directement les méthodes de la classe DB pour modifier le comportement des méthodes *get()* et *getRow()*. En revanche, il est **impératif** d'utiliser les méthodes *get()* et *getRow()* pour la récupération finale des données pour profiter des fonctionnalités d'héritage (voir plus loin) :
 
