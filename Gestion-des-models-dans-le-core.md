@@ -267,7 +267,7 @@ Supposons que j'ai un modèle administrateur héritant du modèle utilisateur, p
     <?php 
     $this->load->model('admin');
     $datas = array('login' => 'Wolverine', 'password' => 'xmen', 'name'=>'John', 'forname' => 'Smith');
-    $this->user->insert($datas);
+    $this->admin->insert($datas);
 
 Insérera ceci dans la table *users* ...
 
